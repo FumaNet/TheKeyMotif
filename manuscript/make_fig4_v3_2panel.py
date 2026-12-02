@@ -2,6 +2,11 @@
 """
 make_fig4_v3_2panel.py - Figure 4 (two-panel variant): ablation, and the phage-held-out sweep decomposed.
 
+NOTE ON THE OUTPUT FILENAME: this script writes FigNew1_ablation_2panel.{png,pdf},
+a name from the preprint's figure numbering. It is Figure 4 of the current
+revision. The filename is kept as-is so the manuscript's \includegraphics does
+not have to change.
+
 Panel A  ablation (phage-held-out bar corrected to the --dedup value, 0.764)
 Panel B  ROC-AUC across BLASTp identity thresholds, pooled and split
 Panel C  PR-AUC relative to each subset's own base rate

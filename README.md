@@ -19,10 +19,12 @@ The surviving contributions are:
    adsorption well while still not identifying *which* receptor-binding
    protein is doing the work, which is what the motif analysis needed and
    didn't have.
-3. An external benchmark on an independently assembled collection
-   (KlebPhaCol), where enrichment over base rate falls from 12.1-fold to
-   1.75-fold, and drops below chance on RBPs closely resembling training
-   sequences.
+3. An external benchmark on an independent collection assembled by another
+   laboratory (KlebPhaCol), where performance falls from 12.1-fold to
+   1.75-fold above the dataset base rate, and on RBPs closely resembling
+   training sequences the model ranks below chance — those RBPs are
+   encountered paired with capsule types they were never positively
+   associated with during training.
 
 This extends the PhageHostLearn tool by Boeckaerts et al. (2024, original code
 at https://github.com/dimiboeckaerts/PhageHostLearn) to individual protein
@@ -32,15 +34,18 @@ the host capsule type is known.
 ## Figures and where they come from
 
 Figure numbers are those of the current revision, in which PR-AUC leads.
+Where a row says the plotting code is not committed, the *results* behind that
+figure are still produced by the scripts named — it is the drawing step that
+lives outside the repo.
 
 | Output | Produced by |
 |---|---|
-| Fig 1 — PR-AUC across bacterial group-similarity thresholds, four model variants | `analysis/01_model_variants/` (scripts `0`–`3`: PHL-AVG/PHL-RBP/PHL-S/PHL-RBP+S) produce the AUC pickles. **No plotting code in this repo** — the bar plot itself was drawn separately. |
-| Fig 2 — ROC-AUC, same four variants | Same pickles, same caveat. |
-| Fig 3 — ROC curves, PHL-AVG vs PHL-RBP+S across thresholds | Same pickles, same caveat. |
+| Fig 1 — PR-AUC across bacterial group-similarity thresholds, four model variants | Results produced by `analysis/01_model_variants/` (scripts `0`–`3`: PHL-AVG/PHL-RBP/PHL-S/PHL-RBP+S) → `results_published/{0,1,2,3}_AUCs_*.pkl`. The plot itself was drawn separately and the plotting code is not committed. |
+| Fig 2 — ROC-AUC, same four variants | Same results, same pickles; plot drawn separately. |
+| Fig 3 — ROC curves, PHL-AVG vs PHL-RBP+S across thresholds | Same results, same pickles; plot drawn separately. |
 | Fig 4 — two-panel: ablation, and the phage-held-out sweep decomposed | `analysis/02_ablation/2b_serotype_only.py`, `2c_rbp_only.py`, `2d_phage_holdout.py`, `make_blast_groupings.py` → decomposed by `analysis/05_metric_audit/fold_breakdown.py` into `results/a1_family_split.csv` → plotted by `manuscript/make_fig4_v3_2panel.py` (which still writes `FigNew1_ablation_2panel.{png,pdf}`) |
 | Fig 5 — motif conservation by serotype | `manuscript/fig5_rebuild.py` → `Fig5_motif_conservation.{png,pdf}`, `Fig5_motif_identity.csv` |
-| Fig 6 — lift over base rate, internal vs external | `analysis/04_external/` → `results/klebphacol/stage6_head_to_head.md` supplies the four values. **No plotting code in this repo.** |
+| Fig 6 — lift over base rate, internal vs external | Results produced by `analysis/04_external/` → the four values are in `results/klebphacol/stage6_head_to_head.md`. The plot itself was drawn separately and the plotting code is not committed. |
 | S1 Appendix, Table 1 — bacterial group counts per threshold | `src/finding_groups.py` → `grouping/grouping_*.pkl` (edit the `threshold` constant at the top; one run per threshold) |
 | S1 Appendix, Table 2 — XGBoost hyperparameters | Constants in the model scripts; retained from Boeckaerts et al. No generating script. |
 | S2 Appendix, Fig 7 and Fig 8 — per-variant ROC and PR curves across LOGO folds | `figures/auc_graphs.ipynb` (the four panels of each are the four PNGs in `figures/`, saved under the preprint's numbering — see "Stale figure filenames" below) |
@@ -60,9 +65,9 @@ result described below, not a manuscript figure.
 `Fig5_Protein-Serotype_Pairs.png`. These are the four panels (a)–(d) of what
 is now **Fig 7**, saved when they were main-text figures 2–5 in the preprint.
 They are produced by `figures/auc_graphs.ipynb`, which also produces the Fig 8
-precision-recall equivalents. The notebook reads from `../Results/` rather
-than `../results/`, which resolves on a case-insensitive filesystem and not
-elsewhere.
+precision-recall equivalents. Switch the pickle path at the top of each cell
+to the variant you want to plot; the four `.pkl` names are listed in a comment
+there.
 
 ## Layout
 
@@ -129,7 +134,10 @@ rule at some thresholds, meaning PHL-M's headline flatness across thresholds
 is not on its own evidence that the motif is doing anything. `motifs/` is
 kept because Fig 5 and the fold-internal-motif retained result depend on the
 occurrence and input files in it, not because the motif-conservation claim
-itself survived review.
+itself survived review. The original exploratory pipeline notebook
+(`Motifs_Pipeline.ipynb`) was removed along with the analysis; what the
+retained cautionary result needs is carried by `fold_internal_motifs.py` and
+`5b_consistency_control.py`.
 
 ## Data not included
 

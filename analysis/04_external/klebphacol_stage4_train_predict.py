@@ -10,9 +10,8 @@ learning_rate=0.3, n_estimators=250, max_depth=7, scale_pos_weight=1/imbalance,
 eval_metric="logloss", tree_method="hist")), but trained ONCE on the full
 (minus exclusions) Boeckaerts pair table instead of LOGO-CV -- KlebPhaCol IS
 the held-out set here, so no internal fold-holdout is needed. Deliberately
-keeps the drop_duplicates() no-op behaviour documented in the docstring of
-analysis/01_model_variants/3_max_max_sero_compact.py (host protein_index
-survives -> hosts with larger K-loci are upweighted) -- this is what "PHL-RBP+S" means as an established artifact in
+keeps the drop_duplicates() no-op behaviour documented in REPRODUCIBILITY.md
+(host protein_index survives -> hosts with larger K-loci are upweighted) -- this is what "PHL-RBP+S" means as an established artifact in
 this project; changing it would silently make Stage 4 a different model.
 
 HOST SEROTYPE CROSSWALK: the training one-hot vocabulary is built from

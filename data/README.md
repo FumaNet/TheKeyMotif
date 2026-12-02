@@ -5,7 +5,10 @@ size or licensing reasons; regenerate or fetch them from source before running
 anything that needs them.
 
 `RequiredFiles.txt` is the original author-facing list of Zenodo downloads and
-is kept as a historical record. This file supersedes it.
+is kept as a historical record. This file supersedes it. Note that it refers
+to `Motifs_Pipeline.ipynb`, the exploratory notebook of the withdrawn motif
+analysis, which was removed from the repo along with that analysis; the two
+files it generated are committed here and do not need regenerating.
 
 ## Committed here
 
@@ -14,8 +17,8 @@ is kept as a historical record. This file supersedes it.
 | `Locibase.json` | Host K-locus protein sequences, per bacterial accession (PhageHostLearn input). |
 | `RBPbase.csv` | Phage receptor-binding protein sequences, per phage (PhageHostLearn input). |
 | `phage_host_interactions.csv` | The experimentally validated interaction matrix used for training and internal evaluation. |
-| `kaptive_results.tsv` | Kaptive capsule typing per host accession; supplies both the "Best match type" one-hot vocabulary and the "Best match locus" (`KLxx`) crosswalk the external benchmark needs. |
-| `full_onehost_found.csv` | Single-host phage/RBP table from the original exploratory pipeline, retained by the motif scripts. |
+| `kaptive_results.tsv` | Kaptive capsule typing per host accession; supplies both the "Best match type" one-hot vocabulary and the "Best match locus" (`KLxx`) crosswalk the external benchmark needs. Produced by the removed exploratory notebook, from `klebsiella_genomes.zip`. |
+| `full_onehost_found.csv` | Single-host phage/RBP table, also from the removed exploratory notebook; still read by the motif scripts. |
 | `klebphacol/strain_aliases.csv` | Hand-curated strain-name aliases resolving KlebPhaCol's naming against the interaction matrices. |
 | `tropiseq/*.fasta`, `tropiseq/blast_out*.tsv` | Query sequences and BLAST output for the TropiSEQ comparator. |
 

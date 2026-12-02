@@ -97,10 +97,20 @@ sequence pairs) and not what actually produced the published 99/89/80/69 /
 divergence -- not the clustering algorithm, not the environment, and not
 deduplication.**
 
-**Dedup -- corrected.** An earlier version of this note claimed the published
-phage-identity-sweep numbers were undeduplicated, by analogy with the no-op
-`drop_duplicates()` documented elsewhere in this codebase for scripts
-2/3/5, and ruled dedup out as a factor on that basis. **That was wrong and
+**Dedup -- corrected.** Scripts 2, 3 and 5 call `df.drop_duplicates()` after
+dropping the `host_*` columns, with an in-code comment calling it redundant
+with the averaging above. It removes zero rows: the host `protein_index`
+column is never dropped, so rows sharing an RBP still differ. Those scripts
+therefore train on the full ~487k-row pair table, and each (RBP, serotype)
+example is replicated once per host locus protein, so hosts with larger
+K-loci carry proportionally more weight in training. It does not affect
+evaluation, where max-aggregation collapses the duplicates. The behaviour is
+reproduced deliberately, because deduplicating properly would change the
+published numbers.
+
+An earlier version of this note claimed the published phage-identity-sweep
+numbers were undeduplicated, by analogy with that no-op, and ruled dedup out
+as a factor on that basis. **That was wrong and
 was not checked against the actual historical logs before being written.**
 `logs/phase1_2d-{100,95,90,80}.log` show otherwise:
 
