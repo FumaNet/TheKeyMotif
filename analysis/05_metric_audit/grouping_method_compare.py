@@ -1,4 +1,6 @@
-"""Test 1 from GROUPING_INVESTIGATION.md.
+"""Compares candidate phage-identity clustering procedures against the group
+counts reported in the published sweep, to determine which procedure generated
+them.
 
 Read-only comparison. Does NOT modify or import 2d_phage_holdout.py or
 preflight_grouping.py -- it rebuilds the same phage-level adjacency those
@@ -7,8 +9,8 @@ scripts use, then clusters it two different ways:
   (a) union-find single linkage -- what cluster_phages_by_identity() does now.
   (b) neighbourhood-assignment, ported verbatim (same iteration order, same
       overwrite behaviour) from the loci-grouping loop in
-      src/finding_groups.py -- the hypothesis is that THIS is what actually
-      produced CLAUDE.md's established group counts (99, 89, 80, 69).
+      src/finding_groups.py -- the candidate explanation for the published
+      group counts (99, 89, 80, 69).
 
 No GPU, no training. Run from the repo root: python grouping_method_compare.py
 """
@@ -21,15 +23,15 @@ try:
     identity = Levenshtein.normalized_similarity
 except ImportError:
     raise SystemExit(
-        "rapidfuzz is required for this test (the brief says fail loudly, "
-        "not fall back to difflib -- a different fallback metric would "
-        "contaminate the comparison). pip install rapidfuzz.")
+        "rapidfuzz is required here, and this script fails loudly rather than "
+        "falling back to difflib -- a different fallback metric would "
+        "contaminate the comparison. pip install rapidfuzz.")
 
 RBP_FILE = "data/RBPbase.csv"
 COL_PHAGE = "phage_ID"
 COL_SEQ = "protein_sequence"
 TEST_THRESHOLDS = [1.00, 0.95, 0.90, 0.80]
-HISTORICAL = {1.00: 99, 0.95: 89, 0.90: 80, 0.80: 69}
+PUBLISHED = {1.00: 99, 0.95: 89, 0.90: 80, 0.80: 69}
 
 
 def build_phage_identity_matrix():
@@ -138,7 +140,7 @@ def main():
           f"({n * (n - 1) // 2} phage pairs)\n")
 
     print(f"{'thresh':>8}{'union-find (a)':>16}{'neighbourhood (b)':>20}"
-          f"{'CLAUDE.md':>12}{'(b) matches hist.':>20}{'(b) leakage':>14}")
+          f"{'published':>12}{'(b) matches pub.':>20}{'(b) leakage':>14}")
     for t in TEST_THRESHOLDS:
         groups_a = cluster_union_find(mat, t)
         n_a = len(set(groups_a))
@@ -147,26 +149,24 @@ def main():
         n_b = len(set(groups_b))
         leak_b = leakage_count(mat, t, groups_b)
 
-        hist = HISTORICAL[t]
+        hist = PUBLISHED[t]
         match = "YES" if n_b == hist else "no"
         print(f"{t:>8.2f}{n_a:>16}{n_b:>20}{hist:>12}{match:>20}{leak_b:>14}")
 
     print()
     all_match = all(
-        len(set(cluster_neighbourhood_assignment(mat, t))) == HISTORICAL[t]
+        len(set(cluster_neighbourhood_assignment(mat, t))) == PUBLISHED[t]
         for t in TEST_THRESHOLDS
     )
     if all_match:
-        print("DECISION: (b) reproduces CLAUDE.md's historical group counts "
-              "at every tested threshold. Hypothesis CONFIRMED: the "
-              "historical phage grouping used neighbourhood-assignment, not "
-              "union-find, and permitted leakage above the stated threshold "
-              "(see the leakage column). Stop here per GROUPING_INVESTIGATION.md.")
+        print("DECISION: (b) reproduces the published group counts at every "
+              "tested threshold. The published phage grouping therefore used "
+              "neighbourhood-assignment, not union-find, and permitted "
+              "leakage above the stated threshold (see the leakage column).")
     else:
-        print("DECISION: (b) does NOT reproduce CLAUDE.md's historical group "
-              "counts at every tested threshold (see table above). Hypothesis "
-              "NOT confirmed as stated. Report this and stop -- do not guess "
-              "at further variants.")
+        print("DECISION: (b) does NOT reproduce the published group counts at "
+              "every tested threshold (see table above). Neighbourhood-"
+              "assignment is not the procedure that generated them.")
 
 
 if __name__ == "__main__":

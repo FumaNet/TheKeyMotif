@@ -33,7 +33,7 @@ Four outputs, all (phage, strain, label) long-format CSVs:
   interactions_TSB_strict.csv      same, TSB
   interactions_TSB_permissive.csv  same, TSB
 
-WHY BOTH MAPPINGS (not optional -- see CLAUDE.md / task instructions):
+WHY BOTH MAPPINGS (reported as a sensitivity analysis -- see manuscript/S4_Appendix.tex):
 Boeckaerts' training labels are NOT plaque-based -- Beamud et al. 2023
 confirmed every spot-assay positive with a planktonic killing assay, so a
 phage that can't form plaques but does impair growth is still labelled

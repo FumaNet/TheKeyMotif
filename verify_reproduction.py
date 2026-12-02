@@ -236,7 +236,7 @@ def preflight():
     print(f"  ...and would cache it as ~{est_rows * 2560 * 13 / 1e9:.0f} GB of CSV text.")
     if avail_mb and f64 * 1024 > avail_mb * 0.7:
         print(f"  -> WILL FAIL on this machine ({avail_mb:,} MB available).")
-        print("     Use keymotif_data.py (compact cache) instead. See SETUP_LOCAL.md.")
+        print("     Use keymotif_data.py (compact cache) instead; see README.md.")
     else:
         print("  -> may fit, but keymotif_data.py is still far cheaper.")
     print(f"compact cache instead: ~{est_rows * 6 / 1e6:.0f} MB pair index"

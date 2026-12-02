@@ -3,8 +3,7 @@
 This note documents a known, investigated gap between the published PHL-AVG
 ROC-AUC and what re-running script 0 (`0_original_replica.py` /
 `0_original_replica_compact.py`) produces on the machine used for this repo
-cleanup. It exists so the gap is documented rather than left as informal notes
-in `SETUP_LOCAL.md`.
+cleanup. It exists so the gap is documented rather than left as informal notes.
 
 ## The numbers
 
@@ -69,10 +68,9 @@ versions in a fresh environment.
 # Reproducibility note: phage-identity sweep (Fig 4B)
 
 Investigated while extending the phage-held-out RBP-identity sweep to lower
-thresholds (`SWEEP_EXTENSION_BRIEF.md`). Re-running `2d_phage_holdout.py
---cluster-identity` at 95/90/80% gave group counts (45/38/29) that disagreed
-sharply with CLAUDE.md's established numbers (89/80/69); only 100% matched
-(99 = 99).
+thresholds. Re-running `2d_phage_holdout.py --cluster-identity` at 95/90/80%
+gave group counts (45/38/29) that disagreed sharply with the published group
+counts (89/80/69); only 100% matched (99 = 99).
 
 **Cause, confirmed:** the historical sweep ran through
 `cluster_phages_by_identity()`'s silent `difflib` fallback, because
@@ -81,7 +79,7 @@ only `pip install`ed during this investigation). Rebuilding the phage
 adjacency with that exact fallback call --
 `difflib.SequenceMatcher(None, a, b).ratio()`, default `autojunk=True`,
 unoverridden -- and clustering with the same union-find the code has always
-used reproduces CLAUDE.md's 99/89/80/69 exactly at 100/95/90/80%. At 100% the
+used reproduces the published 99/89/80/69 exactly at 100/95/90/80%. At 100% the
 two metrics additionally put the *same phages in the same groups*, not just
 the same count (verified directly, `confirm_100_partitions.py`), as expected
 since both metrics agree exactly at perfect identity.
@@ -89,9 +87,9 @@ since both metrics agree exactly at perfect identity.
 `difflib.SequenceMatcher.ratio()` with `autojunk=True` is not normalised
 Levenshtein identity -- it discounts any element occurring in >1% of either
 sequence as junk before block-matching, which every RBP sequence here is long
-and amino-acid-limited enough to trigger. The methods text and
-`SWEEP_EXTENSION_BRIEF.md` both describe the metric as normalised Levenshtein
-over whole RBP sequences; that description matches what `rapidfuzz` computes
+and amino-acid-limited enough to trigger. The methods text describes the metric
+as normalised Levenshtein over whole RBP sequences; that description matches
+what `rapidfuzz` computes
 (`Levenshtein.normalized_similarity`, verified against an independent
 from-scratch DP edit-distance implementation, bit-identical on 5 random
 sequence pairs) and not what actually produced the published 99/89/80/69 /

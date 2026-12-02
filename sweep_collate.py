@@ -1,9 +1,9 @@
 """Collate every completed identity-sweep threshold into one reporting table.
 
 Needs no GPU and no retraining. For each threshold that has a .pkl it reports
-the fields SWEEP_RETRY.md asks for -- ROC-AUC, PR-AUC, folds, largest-fold
-share, zero-positive folds, pairs, positives -- plus the within-threshold
-split between the single largest fold and everything else.
+ROC-AUC, PR-AUC, folds, largest-fold share, zero-positive folds, pairs and
+positives -- plus the within-threshold split between the single largest fold
+and everything else.
 
 The pooled prediction order in the .pkl is reconstructed, not assumed:
 2d_phage_holdout.py emits folds in LeaveOneGroupOut order (sorted group id)

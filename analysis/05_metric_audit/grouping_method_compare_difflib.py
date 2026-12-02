@@ -1,8 +1,9 @@
-"""Test 3 (user-directed follow-up to GROUPING_INVESTIGATION.md).
+"""Tests whether the `difflib.SequenceMatcher` fallback path in
+`cluster_phages_by_identity()` reproduces the published group counts.
 
-Hypothesis: every historical phage-identity-sweep run predates today's
-`pip install rapidfuzz` in the keymotif env, so CLAUDE.md's established group
-counts (99/89/80/69 at 100/95/90/80%) may have been produced by
+Every phage-identity-sweep run behind the published numbers predates the
+installation of `rapidfuzz` in the `keymotif` environment, so the published
+group counts (99/89/80/69 at 100/95/90/80%) may have been produced by
 cluster_phages_by_identity()'s SILENT difflib fallback, not rapidfuzz's
 Levenshtein.normalized_similarity.
 
@@ -20,7 +21,7 @@ in the real code, so not overridden here.
 
 Read-only. Does NOT modify 2d_phage_holdout.py. No GPU, no training.
 Reuses cluster_union_find / cluster_neighbourhood_assignment / leakage_count
-from grouping_method_compare.py (Test 1) rather than redefining them.
+from grouping_method_compare.py rather than redefining them.
 """
 
 import difflib
@@ -40,7 +41,7 @@ RBP_FILE = "data/RBPbase.csv"
 COL_PHAGE = "phage_ID"
 COL_SEQ = "protein_sequence"
 TEST_THRESHOLDS = [1.00, 0.95, 0.90, 0.80]
-HISTORICAL = {1.00: 99, 0.95: 89, 0.90: 80, 0.80: 69}
+PUBLISHED = {1.00: 99, 0.95: 89, 0.90: 80, 0.80: 69}
 
 
 def difflib_identity(a, b):
@@ -93,44 +94,41 @@ def main():
     n = len(uniq)
     print(f"{n} phages, difflib-based continuous max-identity matrix built\n")
 
-    print(f"{'thresh':>8}{'union-find':>14}{'CLAUDE.md':>12}{'match':>10}")
+    print(f"{'thresh':>8}{'union-find':>14}{'published':>12}{'match':>10}")
     uf_counts = {}
     for t in TEST_THRESHOLDS:
         groups_a = cluster_union_find(mat, t)
         n_a = len(set(groups_a))
         uf_counts[t] = n_a
-        hist = HISTORICAL[t]
+        hist = PUBLISHED[t]
         print(f"{t:>8.2f}{n_a:>14}{hist:>12}{'YES' if n_a == hist else 'no':>10}")
 
-    if all(uf_counts[t] == HISTORICAL[t] for t in TEST_THRESHOLDS):
-        print("\nDECISION: difflib fallback + union-find reproduces CLAUDE.md's "
-              "historical group counts exactly at every tested threshold. "
-              "CONFIRMED. Report and stop.")
+    if all(uf_counts[t] == PUBLISHED[t] for t in TEST_THRESHOLDS):
+        print("\nDECISION: difflib fallback + union-find reproduces the "
+              "published group counts exactly at every tested threshold.")
         return
 
     print("\nunion-find on the difflib matrix did not match at every threshold. "
-          "Trying neighbourhood-assignment on the SAME difflib matrix, as "
-          "instructed, before stopping.\n")
-    print(f"{'thresh':>8}{'neighbourhood':>16}{'CLAUDE.md':>12}{'match':>10}{'leakage':>10}")
+          "Trying neighbourhood-assignment on the SAME difflib matrix before "
+          "stopping.\n")
+    print(f"{'thresh':>8}{'neighbourhood':>16}{'published':>12}{'match':>10}{'leakage':>10}")
     nb_counts = {}
     for t in TEST_THRESHOLDS:
         groups_b = cluster_neighbourhood_assignment(mat, t)
         n_b = len(set(groups_b))
         nb_counts[t] = n_b
         leak_b = leakage_count(mat, t, groups_b)
-        hist = HISTORICAL[t]
+        hist = PUBLISHED[t]
         print(f"{t:>8.2f}{n_b:>16}{hist:>12}{'YES' if n_b == hist else 'no':>10}"
               f"{leak_b:>10}")
 
-    if all(nb_counts[t] == HISTORICAL[t] for t in TEST_THRESHOLDS):
+    if all(nb_counts[t] == PUBLISHED[t] for t in TEST_THRESHOLDS):
         print("\nDECISION: difflib fallback + neighbourhood-assignment reproduces "
-              "CLAUDE.md's historical group counts exactly at every tested "
-              "threshold. CONFIRMED. Report and stop.")
+              "the published group counts exactly at every tested threshold.")
     else:
         print("\nDECISION: neither combination (difflib+union-find, "
-              "difflib+neighbourhood-assignment) reproduces CLAUDE.md's historical "
-              "counts at every threshold. Reporting both tables above. Stopping -- "
-              "not guessing at further variants.")
+              "difflib+neighbourhood-assignment) reproduces the published "
+              "counts at every threshold; both tables are above.")
 
 
 if __name__ == "__main__":

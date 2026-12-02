@@ -17,7 +17,10 @@ NOTE: the original calls df.drop_duplicates() after dropping the host_* columns
 and describes it as redundant with the averaging. It is a no-op -- the host
 `protein_index` column survives, so no rows are removed. This file reproduces
 that behaviour deliberately (it trains on the full pair table). Do not "fix" it
-here; that would change the published numbers. See SETUP_LOCAL.md section 4.
+here; that would change the published numbers. The consequence to be aware of:
+each (RBP, serotype) example is replicated once per host locus protein, so
+hosts with larger K-loci carry proportionally more weight in training. It does
+not affect evaluation, where max-aggregation collapses the duplicates.
 """
 
 import os

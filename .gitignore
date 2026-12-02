@@ -65,8 +65,7 @@ results/metric_audit_blast/
 results/nodedup_backup/
 results/prev_env_backup/
 
-# --- task briefs and handoffs: working instructions, not methods.
-#     Their findings are written up in REPRODUCIBILITY.md ---
+# --- local working files, not part of the published method ---
 BLAST_CALIBRATION_BRIEF.md
 GROUPING_INVESTIGATION.md
 SWEEP_EXTENSION_BRIEF.md
@@ -75,4 +74,8 @@ WINDOWS_HANDOFF_STEP2.md
 RUN_SWEEP.bat
 SETUP_LOCAL.md
 changes_recap.md
+REPO_FINALIZE.md
+
+# --- manuscript PDFs: the manuscript source lives in Overleaf, not here ---
+PLOS_KeyMotif_revised_5(9).pdf
 
