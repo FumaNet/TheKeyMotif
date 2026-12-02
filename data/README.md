@@ -35,5 +35,9 @@ files it generated are committed here and do not need regenerating.
   repo does not answer; obtain it from the TropiSEQ release.
 - `klebphacol/*.docx`, `klebphacol/*.xlsb` — KlebPhaCol's supplementary data
   and tables, from the KlebPhaCol NAR paper's supplementary materials.
+- `all_loci_score_matrix.txt` — the pairwise K-locus similarity matrix that
+  `src/finding_groups.py` thresholds to build the LOGO groupings. Absent, and
+  nothing here regenerates it; the resulting groupings are committed in
+  `grouping/` instead and that is what every analysis script reads.
 
 The repo root `README.md` describes what each analysis stage does with these.

@@ -46,7 +46,7 @@ lives outside the repo.
 | Fig 4 — two-panel: ablation, and the phage-held-out sweep decomposed | `analysis/02_ablation/2b_serotype_only.py`, `2c_rbp_only.py`, `2d_phage_holdout.py`, `make_blast_groupings.py` → decomposed by `analysis/05_metric_audit/fold_breakdown.py` into `results/a1_family_split.csv` → plotted by `manuscript/make_fig4_v3_2panel.py` (which still writes `FigNew1_ablation_2panel.{png,pdf}`) |
 | Fig 5 — motif conservation by serotype | `manuscript/fig5_rebuild.py` → `Fig5_motif_conservation.{png,pdf}`, `Fig5_motif_identity.csv` |
 | Fig 6 — lift over base rate, internal vs external | Results produced by `analysis/04_external/` → the four values are in `results/klebphacol/stage6_head_to_head.md`. The plot itself was drawn separately and the plotting code is not committed. |
-| S1 Appendix, Table 1 — bacterial group counts per threshold | `src/finding_groups.py` → `grouping/grouping_*.pkl` (edit the `threshold` constant at the top; one run per threshold) |
+| S1 Appendix, Table 1 — bacterial group counts per threshold | `src/finding_groups.py` → `grouping/grouping_*.pkl` (edit the `threshold` constant at the top; one run per threshold). **Not currently runnable:** it loads `data/all_loci_score_matrix.txt`, the pairwise K-locus similarity matrix, which is not in this repo. The eight committed pickles are the outputs. |
 | S1 Appendix, Table 2 — XGBoost hyperparameters | Constants in the model scripts; retained from Boeckaerts et al. No generating script. |
 | S2 Appendix, Fig 7 and Fig 8 — per-variant ROC and PR curves across LOGO folds | `figures/auc_graphs.ipynb` (the four panels of each are the four PNGs in `figures/`, saved under the preprint's numbering — see "Stale figure filenames" below) |
 | S3 Appendix, Table 3 — within-phage score dispersion | **No generating script in this repo.** |
@@ -164,6 +164,11 @@ alongside a description of what *is* committed there.
   tracked.
 - `results/*_checkpoint*.pkl` — resumable per-threshold state for long runs,
   not results; regenerated automatically by the `_compact` scripts.
+- `data/all_loci_score_matrix.txt` — the pairwise K-locus similarity matrix
+  `src/finding_groups.py` thresholds to build the LOGO groupings. Not
+  committed and not regenerable by anything here; the eight
+  `grouping/grouping_*.pkl` outputs are committed instead, and every script
+  that needs a bacterial grouping reads those.
 
 ## Environment
 
@@ -171,7 +176,8 @@ See `packagelist.txt` for pinned package versions. Two things will make a
 rerun diverge from ours silently, without failing:
 
 **`rapidfuzz` must be installed.** `cluster_phages_by_identity()` in
-`src/finding_groups.py` falls back to `difflib.SequenceMatcher` when the
+`analysis/02_ablation/2d_phage_holdout.py` falls back to
+`difflib.SequenceMatcher` when the
 import fails: it prints a warning and continues. `difflib`'s `ratio()` with
 `autojunk=True` is **not** normalised Levenshtein identity on sequences of
 this length — it discounts any element occurring in more than 1% of either
