@@ -165,28 +165,49 @@ alongside a description of what *is* committed there.
 - `results/*_checkpoint*.pkl` — resumable per-threshold state for long runs,
   not results; regenerated automatically by the `_compact` scripts.
 - `data/all_loci_score_matrix.txt` — the pairwise K-locus similarity matrix
-  `src/finding_groups.py` thresholds to build the LOGO groupings. Not
-  committed and not regenerable by anything here; the eight
-  `grouping/grouping_*.pkl` outputs are committed instead, and every script
-  that needs a bacterial grouping reads those.
+  `src/finding_groups.py` thresholds to build the LOGO groupings. It is the
+  matrix distributed with PhageHostLearn, computed by that pipeline and not
+  by anything here; `data/README.md` gives the method and the sources. The
+  eight `grouping/grouping_*.pkl` files derived from it are committed and are
+  what every analysis script reads, so the matrix is needed only to
+  regenerate the groupings from scratch, not to reproduce any result.
 
 ## Environment
 
-See `packagelist.txt` for pinned package versions. Two things will make a
-rerun diverge from ours silently, without failing:
+See `packagelist.txt` for pinned package versions. Two things are worth
+knowing before comparing any rerun against our numbers.
 
-**`rapidfuzz` must be installed.** `cluster_phages_by_identity()` in
-`analysis/02_ablation/2d_phage_holdout.py` falls back to
-`difflib.SequenceMatcher` when the
-import fails: it prints a warning and continues. `difflib`'s `ratio()` with
-`autojunk=True` is **not** normalised Levenshtein identity on sequences of
-this length — it discounts any element occurring in more than 1% of either
-sequence before block-matching — and it produces different group counts at
-every threshold below 100%. The preprint's phage-identity sweep ran through
-that fallback; `REPRODUCIBILITY.md` documents the whole investigation, and
-S6 Appendix explains why the criterion was replaced rather than repaired.
-**A run whose log contains the fallback warning is not comparable to one
-without it.** Check for it before comparing any group count or sweep AUC.
+**`rapidfuzz` must be installed, and the code now enforces it.** This is
+worth reading in full, because it is the one place where a published number
+in the preprint came from a metric other than the one the methods described.
+
+At the time the phage-identity sweep was run, the clustering helper fell back
+to `difflib.SequenceMatcher` when the `rapidfuzz` import failed — it printed a
+warning and continued — and the `keymotif` environment did not have
+`rapidfuzz` installed. `difflib`'s `ratio()` with `autojunk=True` is **not**
+normalised Levenshtein identity on sequences of this length: it discounts any
+element occurring in more than 1% of either sequence as junk before
+block-matching, which every RBP sequence here is long and amino-acid-limited
+enough to trigger. It produces different group counts at every threshold below
+100%. So the published counts (99/89/80/69 at 100/95/90/80%) came from the
+fallback, not from the stated metric.
+
+`REPRODUCIBILITY.md` documents the investigation, and
+`analysis/05_metric_audit/grouping_method_compare_difflib.py` reconstructs
+that exact fallback call and reproduces all four published counts; its sibling
+`grouping_method_compare.py` shows what `rapidfuzz` gives instead. S6 Appendix
+explains why the criterion was replaced with BLASTp identity and a coverage
+floor rather than repaired.
+
+**The fallback no longer exists.** Both call sites now raise instead of
+degrading quietly — `analysis/02_ablation/2d_phage_holdout.py:198-208` and
+`analysis/03_motif_caution/5b_consistency_control.py:119-129`, each raising
+`SystemExit` with a message that states "There is deliberately no fallback"
+and points at `REPRODUCIBILITY.md`. A missing `rapidfuzz` is therefore a
+hard error today, and the metric substitution cannot recur silently.
+`analysis/05_metric_audit/` is the only place that still reaches for `difflib`
+deliberately, because reconstructing the old behaviour is what that directory
+is for.
 
 **XGBoost must come from PyPI, not conda-forge**, which silently produces a
 CPU-only build.

@@ -36,8 +36,23 @@ files it generated are committed here and do not need regenerating.
 - `klebphacol/*.docx`, `klebphacol/*.xlsb` — KlebPhaCol's supplementary data
   and tables, from the KlebPhaCol NAR paper's supplementary materials.
 - `all_loci_score_matrix.txt` — the pairwise K-locus similarity matrix that
-  `src/finding_groups.py` thresholds to build the LOGO groupings. Absent, and
-  nothing here regenerates it; the resulting groupings are committed in
-  `grouping/` instead and that is what every analysis script reads.
+  `src/finding_groups.py` thresholds to build the LOGO groupings. It is the
+  matrix distributed with PhageHostLearn (Boeckaerts et al. 2024,
+  https://github.com/dimiboeckaerts/PhageHostLearn, inputs at Zenodo
+  11061100), and it is computed by that pipeline rather than by anything in
+  this repo. Per the manuscript's Methods: the K-locus records Kaptive
+  returns for a strain are concatenated into one nucleotide sequence, every
+  pair of such sequences is compared by Smith–Waterman local alignment
+  (EDNAFULL substitution matrix, affine gap penalties −5 opening, −1
+  extension), and similarity is the number of identical columns divided by
+  the number of aligned columns — a local identity with no coverage term, so
+  75% means the best-aligning region was 75% identical, not that the loci
+  share 75% of their gene content. The published procedure is retained
+  unchanged for comparability with the baseline.
+
+  The eight `grouping/grouping_*.pkl` files derived from this matrix **are**
+  committed, and they are what every analysis script actually reads. No
+  reviewer needs the matrix to reproduce any result in the paper — only to
+  regenerate the groupings from scratch.
 
 The repo root `README.md` describes what each analysis stage does with these.
