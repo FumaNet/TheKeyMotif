@@ -1,0 +1,161 @@
+% S6 Appendix -- the phage-identity criterion and its calibration.
+% Drop into the Supporting information section of the manuscript.
+% \input{S6_calibration_forward} and \input{S6_calibration_reverse} pull in
+% the tables produced by analysis/05_metric_audit/metric_calibration.py
+% and manuscript/make_s6_tables.py.
+
+\paragraph*{S6 Appendix.}
+\label{S6_Appendix}
+{\bf \rev{Choice of sequence-identity criterion for the phage-held-out split, and
+calibration between alignment-based and whole-sequence measures.}}
+ 
+\rev{The phage-held-out evaluation merges phages into a common fold when their
+RBPs are too similar for the split to be informative. Which similarity measure
+defines "too similar" turns out to matter more than the threshold placed on it,
+and this appendix sets out why we use BLASTp identity with a coverage floor
+rather than a whole-sequence edit-distance measure.}
+ 
+\subsection*{\rev{Why the criterion changed}}
+ 
+\rev{The preprint version of this analysis grouped phages by normalised
+Levenshtein identity, computed over whole RBP sequences. Two problems emerged on
+re-examination. First, the implementation depended on an optional library that
+was absent from the analysis environment, and silently fell back to a different
+string-similarity measure; the reported group counts were produced by the
+fallback rather than by the intended metric. Second, and more consequentially,
+neither measure resolves the range of sequence divergence at which the question
+is interesting. Both are global measures normalised by sequence length, and for
+proteins of this length and alphabet they compress the entire homology-detectable
+range into a narrow band immediately above the value expected for unrelated
+sequences. Correcting the implementation would not have addressed this, so we
+replaced the criterion rather than repairing it.}
+ 
+\subsection*{\rev{Calibration}}
+ 
+\rev{We computed all-versus-all BLASTp (E-value $\leq 10^{-10}$) and all-versus-all
+normalised Levenshtein identity over the 274 training RBPs, giving 37,401 pairs.
+Of these, 2,551 (6.8\%) produce a BLASTp hit and 34,850 (93.2\%) have no
+detectable homology. Among the latter, median normalised Levenshtein identity is
+0.221 (90th percentile 0.242, maximum 0.274): this is the value two unrelated
+RBPs of this length and composition take under the measure, and it sets a floor
+below which the measure carries no information. Where several high-scoring segment pairs share the maximum bitscore for a pair of sequences, the one with the greatest query coverage is retained, consistent with the coverage criterion applied by the grouping rule.}
+ 
+\input{S6_calibration_forward}
+ 
+\rev{The relationship is near-flat at that floor up to roughly 80\% BLASTp
+identity and rises sharply only above 90\%, so there is no usable monotone
+conversion across the range of interest. In particular, of the 277 pairs that
+BLASTp places at 30--40\% identity -- the range at which depolymerase specificity
+is reported to remain predictable -- none reach a normalised Levenshtein identity
+of 0.40, the loosest threshold the earlier sweep used. Their median is 0.247 and
+their maximum 0.344, against a floor of 0.221.}
+ 
+\input{S6_calibration_reverse}
+ 
+\rev{Read in the other direction, the consequence is that the earlier sweep never
+left the near-duplicate regime. Even at its loosest setting, the pairs it merged
+had a median BLASTp identity of 94.5\% over full-length coverage. Phages whose
+RBPs are homologous at intermediate identity were never placed in a common fold
+at any threshold.}
+ 
+\subsection*{\rev{Representative pairs}}
+ 
+\rev{Four pairs illustrate where the two measures agree and where they part.}
+ 
+\begin{table}[htbp]
+\centering
+\caption{\rev{Representative RBP pairs under both similarity measures. Coverage
+is of the longer sequence. Normalised Levenshtein identity is computed over
+whole sequences; BLASTp identity over the aligned region only.}}
+\label{tab:S6_example_pairs}
+\begin{tabular}{llrrrr}
+\toprule
+\textbf{RBP A} & \textbf{RBP B} & \textbf{len A} & \textbf{len B} &
+\textbf{BLASTp \%} & \textbf{nLev} \\
+\midrule
+A1e\_gp19   & A1f\_gp19         & 584 & 584 & 100.0 & 1.000 \\
+A1j\_gp3    & K51PH129C1\_gp67  & 786 & 352 &  99.1 & 0.444 \\
+M5b\_gp97   & S11a\_gp41        & 573 & 633 &  39.6 & 0.344 \\
+A1k\_gp20   & S11a\_gp41        & 780 & 633 &  36.5 & 0.329 \\
+\bottomrule
+\end{tabular}
+\end{table}
+ 
+\rev{The second pair shows the coverage effect: a near-identical domain inside a
+sequence less than half the length of its partner, which a local measure scores
+at 99.1\% and a global one at 0.444. The third shows that coverage is not the
+whole story. There the alignment spans 523 residues and 91\% of the query, so the
+comparison is close to full-length, and 39.6\% local identity still corresponds to
+0.344 globally -- only 0.12 above the floor for unrelated sequences. The dynamic
+range of the whole-sequence measure between "unrelated" and "clearly homologous"
+is simply too small to support a threshold sweep.}
+ 
+\subsection*{\rev{Grouping behaviour under each criterion}}
+ 
+\rev{Applying each criterion to the 105 phages, with the same single-linkage rule
+(two phages merge when any cross-phage RBP pair meets the threshold), gives the
+partitions below. The BLASTp criterion additionally requires 50\% query coverage;
+without it the grouping degenerates one threshold earlier.}
+ 
+\begin{table}[htbp]
+\centering
+\caption{\rev{Number of phage folds formed at each threshold under the two
+criteria. The dataset contains 105 phages. Thresholds marked degenerate place
+more than half the collection in a single fold and are not evaluated.}}
+\label{tab:S6_grouping}
+\begin{tabular}{lcc|lcc}
+\toprule
+\textbf{BLASTp} & \textbf{Folds} & \textbf{Largest} &
+\textbf{nLev} & \textbf{Folds} & \textbf{Largest} \\
+\midrule
+100\% & 99 &  2 & 1.00 & 99 &  2 \\
+95\%  & 37 & 23 & 0.95 & 45 & 22 \\
+90\%  & 34 & 23 & 0.90 & 38 & 22 \\
+80\%  & 28 & 33 & 0.80 & 29 & 33 \\
+70\%  & 24 & 39 & 0.70 & 25 & 39 \\
+60\%  & 21 & 39 & 0.60 & 24 & 39 \\
+50\%  & 17 & 39 & 0.50 & 21 & 39 \\
+40\%  & 15 & 58 & 0.40 & 19 & 39 \\
+30\%  &  8 & 94 & 0.30 &  7 & 94 \\
+\bottomrule
+\end{tabular}
+\end{table}
+ 
+\rev{At 100\% the two criteria produce the identical partition, and the model
+trained under each returns a bit-identical score vector; this anchors the two
+sweeps to a common point. Below that they diverge, because the whole-sequence
+measure requires near-identity over the full length before it will merge
+anything.}
+ 
+\subsection*{\rev{The superseded sweep}}
+ 
+\rev{For completeness, the sweep under the whole-sequence criterion is reported
+below. It is not used in the main text. Its 100\% point is the same measurement
+as the corresponding point of the main sweep.}
+ 
+\begin{table}[htbp]
+\centering
+\caption{\rev{Phage-held-out performance under normalised Levenshtein grouping,
+superseded by the BLASTp-based sweep in Fig~4B. Lift is PR-AUC divided by the
+dataset base rate of 3.33\%.}}
+\label{tab:S6_nlev_sweep}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Threshold} & \textbf{Folds} & \textbf{ROC-AUC} & \textbf{PR-AUC} &
+\textbf{Lift} \\
+\midrule
+1.00 & 99 & 0.764 & 0.262 & 7.9 \\
+0.95 & 45 & 0.675 & 0.102 & 3.1 \\
+0.90 & 38 & 0.652 & 0.088 & 2.6 \\
+0.80 & 29 & 0.634 & 0.089 & 2.7 \\
+0.70 & 25 & 0.590 & 0.059 & 1.8 \\
+0.60 & 24 & 0.592 & 0.060 & 1.8 \\
+0.50 & 21 & 0.577 & 0.057 & 1.7 \\
+0.40 & 19 & 0.574 & 0.056 & 1.7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+ 
+\rev{All points in both sweeps were measured in a single software environment
+with identical features, hyperparameters, aggregation and random seed; only the
+fold assignment differs between them.}
